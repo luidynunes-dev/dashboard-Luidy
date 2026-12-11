@@ -223,12 +223,17 @@ export async function getAccountFeedbackData(
 
     // Classificação por nome de campanha (prioridade sobre objetivo)
     const nameHasLive     = nameLower.includes('live');
-    // Campanha com tag LEADS/SITE mas que só gera mensagens (leads de WhatsApp, sem lead no site) é tratada como mensagem
+    // Campanha com tag LEADS/SITE que é de mensagem (tag MSG/WPP/WHATSAPP no nome) ou que gera mais
+    // conversas do que leads no site é tratada como mensagem. Antes só virava mensagem quando os leads
+    // eram exatamente 0, então qualquer ação de "lead" contada pela Meta (ex.: lead_grouped do WhatsApp)
+    // jogava a campanha para "leads" e o feedback mostrava 0 ou um número que não era o foco.
+    const leadsViaMensagem = nameLower.includes('msg') || nameLower.includes('wpp') || nameLower.includes('whatsapp')
+                          || mensagens > leads;
     const nameHasLeads    = (nameLower.includes('[leads]') || nameLower.includes('[site]'))
-                         && !(leads === 0 && mensagens > 0);
+                         && !leadsViaMensagem;
     const nameHasEngaj    = nameLower.includes('[post]') || nameLower.includes('[eng]')
                          || nameLower.includes('engagement');
-    const nameHasMensagem = nameLower.includes('msg') || nameLower.includes('whatsapp') || nameLower.includes('message');
+    const nameHasMensagem = nameLower.includes('msg') || nameLower.includes('wpp') || nameLower.includes('whatsapp') || nameLower.includes('message');
     const nameHasPerfil   = nameLower.includes('[ig]') || nameLower.includes('perfil') || nameLower.includes('trafego') || nameLower.includes('tráfego') || nameLower.includes('seguidores');
 
     if (nameHasLive) {
@@ -456,11 +461,16 @@ export async function getStoreReport(
     const topAds = await fetchTopAds(c.id, since, until);
 
     const nameHasLive     = nameLower.includes('live');
-    // Campanha com tag LEADS/SITE mas que só gera mensagens (leads de WhatsApp, sem lead no site) é tratada como mensagem
+    // Campanha com tag LEADS/SITE que é de mensagem (tag MSG/WPP/WHATSAPP no nome) ou que gera mais
+    // conversas do que leads no site é tratada como mensagem. Antes só virava mensagem quando os leads
+    // eram exatamente 0, então qualquer ação de "lead" contada pela Meta (ex.: lead_grouped do WhatsApp)
+    // jogava a campanha para "leads" e o feedback mostrava 0 ou um número que não era o foco.
+    const leadsViaMensagem = nameLower.includes('msg') || nameLower.includes('wpp') || nameLower.includes('whatsapp')
+                          || mensagens > leads;
     const nameHasLeads    = (nameLower.includes('[leads]') || nameLower.includes('[site]'))
-                         && !(leads === 0 && mensagens > 0);
+                         && !leadsViaMensagem;
     const nameHasEngaj    = nameLower.includes('[post]') || nameLower.includes('[eng]') || nameLower.includes('engagement');
-    const nameHasMensagem = nameLower.includes('msg') || nameLower.includes('whatsapp') || nameLower.includes('message');
+    const nameHasMensagem = nameLower.includes('msg') || nameLower.includes('wpp') || nameLower.includes('whatsapp') || nameLower.includes('message');
     const nameHasPerfil   = nameLower.includes('[ig]') || nameLower.includes('perfil') || nameLower.includes('trafego') || nameLower.includes('tráfego') || nameLower.includes('seguidores');
 
     const base = { id: c.id, name: c.name, spend, reach, impressions, topAds };
