@@ -34,7 +34,8 @@ const DISPLAY_NAMES: Record<string, string> = {
   'loungerie-porto-velho': 'Loungerie Porto Velho',
   'petite-jolie-sumauma':  'Petite Jolie Sumaúma',
   'petite-jolie-manauara': 'Petite Jolie Manauara',
-  'petite-jolie-belem':    'Petite Jolie Belém',
+  'petite-jolie-patio-belem': 'Petite Jolie Pátio Belém',
+  'petite-jolie-boulevard':   'Petite Jolie Boulevard Belém',
   'ferracini-manauara-gesta': 'Ferracini Manauara',
   'ferracini-belem-gesta':    'Ferracini Belém',
   'ferracini-amazonas-gesta': 'Ferracini Amazonas',
@@ -50,6 +51,12 @@ const DISPLAY_NAMES: Record<string, string> = {
   'usaflex-cascavel':    'Usaflex Cascavel',
   'luiza-barcelos-iguatemi': 'Luiza Barcelos Iguatemi Porto Alegre',
   'luiza-barcelos-canoas':   'Luiza Barcelos Park Shopping Canoas',
+};
+
+// Lojas cuja chave no KOMMO_ACCOUNTS é diferente da chave do Meta
+// (o Kommo do Pátio Belém ficou cadastrado com o nome antigo "petite-jolie-belem")
+const KOMMO_KEY_ALIAS: Record<string, string> = {
+  'petite-jolie-patio-belem': 'petite-jolie-belem',
 };
 
 // Operações que NÃO usam Kommo: não há conexão para monitorar, então ficam fora da verificação
@@ -74,7 +81,7 @@ export function WhatsappStatusView() {
 
     await mapWithConcurrency(STORES, 5, 400, async ({ key }) => {
       try {
-        const data = await getWhatsappStatus(key);
+        const data = await getWhatsappStatus(KOMMO_KEY_ALIAS[key] ?? key);
         setStates(prev => ({ ...prev, [key]: { status: 'done', data } }));
       } catch {
         setStates(prev => ({ ...prev, [key]: { status: 'error' } }));
